@@ -1,0 +1,40 @@
+.block-list > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+}
+
+.block-list > ul > li {
+  position: relative;
+  padding: 16px;
+  border: 1px solid #dadada;
+  background-color: var(--background-color);
+}
+
+.block-list > ul > li:hover,
+.block-list > ul > li:focus-within {
+  border-color: var(--link-color);
+}
+
+.block-list h3 {
+  margin: 0;
+}
+
+/* make the whole card clickable */
+.block-list h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.block-list p {
+  margin: 8px 0 0;
+}
+
+.block-list .block-list-message {
+  margin: 0;
+  font-style: italic;
+}
