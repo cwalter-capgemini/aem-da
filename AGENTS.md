@@ -17,7 +17,7 @@ Edge Delivery Services. Read a block first. Omissions are in the repo or known.
 - A block change is tested on its page: `{branch}--aem-da--cwalter-capgemini.aem.page/library/blocks/{block}`.
 - Done = the page shows every case the change touches. New case found: add a section. No page yet: create it before the code.
 - Content lives in DA, not git. Without a DA tool, list the sections to add in the PR.
-- Keep `/library/**` out of the search index.
+- Preview only: never publish `/library/**`. Branch previews (`aem.page`) show it with the branch's code; pages carry `noindex`.
 
 ## Outdated
 - `fstab.yaml`, `helix-query.yaml`, `paths.json` are retired. Config lives at tools.aem.live.
