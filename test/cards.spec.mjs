@@ -68,11 +68,15 @@ test.describe('cards: clickable when the card has one plain link (#6)', () => {
   test('keyboard focus outlines the whole card', async ({ page }) => {
     const card = cards(page, 'One link').first();
     const link = card.locator('a');
-    await link.evaluate((a) => {
-      const all = [...document.querySelectorAll('a[href]')];
-      all[all.indexOf(a) - 1].focus();
-    });
-    await page.keyboard.press('Tab');
+    // Tab through the page like a keyboard user until the card's link has focus.
+    let reached = false;
+    for (let i = 0; i < 60 && !reached; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await page.keyboard.press('Tab');
+      // eslint-disable-next-line no-await-in-loop
+      reached = await link.evaluate((a) => document.activeElement === a);
+    }
+    expect(reached).toBe(true);
     await expect(link).toBeFocused();
     await expect(card).toHaveCSS('outline-style', 'solid');
     await expect(card).toHaveCSS('outline-color', 'rgb(59, 99, 251)');
