@@ -25,15 +25,23 @@ jobs:
       - name: Wait until the preview serves this branch's code
         env:
           BASE_URL: ${{ steps.preview.outputs.url }}
+          AEM_SITE_TOKEN: ${{ secrets.AEM_SITE_TOKEN }}
         run: |
+          auth=()
+          if [ -n "$AEM_SITE_TOKEN" ]; then auth=(-H "authorization: token ${AEM_SITE_TOKEN}"); fi
+          status=$(curl -s -o /dev/null -w '%{http_code}' "${auth[@]}" "${BASE_URL}/scripts/aem.js")
+          if [ "$status" = 401 ] || [ "$status" = 403 ]; then
+            echo "Preview answers ${status}: site authentication is on. Set the repository secret AEM_SITE_TOKEN to a valid site token." >&2
+            exit 1
+          fi
           files=$(git diff --name-only --diff-filter=AM "origin/${GITHUB_BASE_REF}...HEAD" -- 'blocks/*' 'scripts/*' 'styles/*' | grep -E '\.(js|css)$' || true)
           echo "Checking: ${files:-none}"
           for attempt in $(seq 1 40); do
             stale=0
             for f in $files; do
-              if ! curl -sf "${BASE_URL}/${f}" | cmp -s - "$f"; then stale=1; break; fi
+              if ! curl -sf "${auth[@]}" "${BASE_URL}/${f}" | cmp -s - "$f"; then stale=1; break; fi
             done
-            if [ "$stale" = 0 ] && curl -sf -o /dev/null "${BASE_URL}/"; then echo "Preview is up to date"; exit 0; fi
+            if [ "$stale" = 0 ] && curl -sf -o /dev/null "${auth[@]}" "${BASE_URL}/scripts/aem.js"; then echo "Preview is up to date"; exit 0; fi
             sleep 15
           done
           echo "Preview did not pick up this branch's code in time" >&2
@@ -52,6 +60,7 @@ jobs:
       - name: Run tests
         env:
           BASE_URL: ${{ steps.preview.outputs.url }}
+          AEM_SITE_TOKEN: ${{ secrets.AEM_SITE_TOKEN }}
         run: npx playwright test --config test/playwright.config.mjs
 
       - uses: actions/upload-artifact@v4
