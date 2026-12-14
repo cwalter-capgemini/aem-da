@@ -1,0 +1,28 @@
+# Prepares the environment the Copilot coding agent works in.
+# The job MUST be named `copilot-setup-steps`, otherwise Copilot ignores it.
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # Lint is the only automated quality gate today; the agent must be able to run it.
+      - run: npm ci
+      # Local dev server for inspecting block markup (see AGENTS.md).
+      - run: npm install -g @adobe/aem-cli
