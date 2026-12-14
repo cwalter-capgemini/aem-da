@@ -3,5 +3,5 @@ Please always provide the [GitHub issue(s)](../issues) your PR is for, as well a
 Fix #<gh-issue-id>
 
 Test URLs:
-- Before: https://main--aem-da--cwalter-capgemini.aem.live/
-- After: https://<branch>--aem-da--cwalter-capgemini.aem.live/
+- Before: https://main--aem-da--cwalter-capgemini.aem.page/
+- After: https://<branch>--aem-da--cwalter-capgemini.aem.page/
