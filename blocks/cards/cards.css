@@ -12,6 +12,19 @@
   background-color: var(--background-color);
 }
 
+.cards > ul > li.cards-card-linked {
+  cursor: pointer;
+}
+
+.cards > ul > li.cards-card-linked:hover {
+  border-color: var(--link-color);
+}
+
+.cards > ul > li.cards-card-linked:has(a:focus-visible) {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
+
 .cards .cards-card-body {
   margin: 16px;
 }
