@@ -11,6 +11,14 @@ Edge Delivery Services. Read a block first. Omissions are in the repo or known.
 - Scope CSS to `.blockname`; `-wrapper`/`-container` are section classes.
 - `fragment/fragment.js` is the only cross-block import. Otherwise use `/scripts/`.
 
+## Style guide
+- One page per block: `/library/blocks/{block}` in DA. Every variant and edge case gets its own section, headed by the case name.
+- Index: sheet `/library/blocks` (`name`, `path`).
+- A block change is tested on its page: `{branch}--aem-da--cwalter-capgemini.aem.page/library/blocks/{block}`.
+- Done = the page shows every case the change touches. New case found: add a section. No page yet: create it before the code.
+- Content lives in DA, not git. Without a DA tool, list the sections to add in the PR.
+- Preview only: never publish `/library/**`. Branch previews (`aem.page`) show it with the branch's code; pages carry `noindex`.
+
 ## Outdated
 - `fstab.yaml`, `helix-query.yaml`, `paths.json` are retired. Config lives at tools.aem.live.
 
