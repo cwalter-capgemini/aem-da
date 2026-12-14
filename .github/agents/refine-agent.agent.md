@@ -55,6 +55,9 @@ Judge each point as pass, weak or missing and give a one-line reason.
 
 - **READY:** no check is missing, and no weak point prevents someone from building or testing the change.
 - **NEEDS INFO:** at least one check is missing, or a weak point would force the implementer to guess.
+- **Re-review:** when the work item answers an earlier review, judge only what it still lacks.
+  Only a missing check, or a point that would force the implementer to guess, can return NEEDS INFO.
+  Do not reopen details the earlier review did not question; put non-blocking observations under "Notes".
 
 ## Output
 
@@ -83,6 +86,9 @@ Return exactly one Markdown review in this shape and nothing else, as your final
 
 ### Suggested acceptance criteria
 - [ ] <only when you improved or added criteria>
+
+### Notes
+- <non-blocking observations for the implementer; omit the section if there are none>
 
 **Suggested next state:** refined | needs-info
 ```
