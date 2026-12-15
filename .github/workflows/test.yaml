@@ -36,6 +36,12 @@ jobs:
           fi
           files=$(git diff --name-only --diff-filter=AM "origin/${GITHUB_BASE_REF}...HEAD" -- 'blocks/*' 'scripts/*' 'styles/*' | grep -E '\.(js|css)$' || true)
           echo "Checking: ${files:-none}"
+          for f in $files; do
+            echo "=== headers ${f}"; curl -sS -D - -o "$RUNNER_TEMP/served" "${auth[@]}" "${BASE_URL}/${f}" | grep -viE '^(set-cookie|authorization)'
+            echo "=== diff git vs served"; diff "$f" "$RUNNER_TEMP/served" | head -40 || true
+            echo "=== bytes git=$(wc -c < "$f") served=$(wc -c < "$RUNNER_TEMP/served")"
+          done
+          exit 1
           for attempt in $(seq 1 40); do
             stale=0
             for f in $files; do
