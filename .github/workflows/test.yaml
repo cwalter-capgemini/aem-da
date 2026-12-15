@@ -29,7 +29,7 @@ jobs:
         run: |
           auth=()
           if [ -n "$AEM_SITE_TOKEN" ]; then auth=(-H "authorization: token ${AEM_SITE_TOKEN}"); fi
-          status=$(curl -s -o /dev/null -w '%{http_code}' "${auth[@]}" "${BASE_URL}/scripts/aem.js")
+          status=$(curl -s --compressed -o /dev/null -w '%{http_code}' "${auth[@]}" "${BASE_URL}/scripts/aem.js")
           if [ "$status" = 401 ] || [ "$status" = 403 ]; then
             echo "Preview answers ${status}: site authentication is on. Set the repository secret AEM_SITE_TOKEN to a valid site token." >&2
             exit 1
@@ -39,9 +39,9 @@ jobs:
           for attempt in $(seq 1 40); do
             stale=0
             for f in $files; do
-              if ! curl -sf "${auth[@]}" "${BASE_URL}/${f}" | cmp -s - "$f"; then stale=1; break; fi
+              if ! curl -sf --compressed "${auth[@]}" "${BASE_URL}/${f}" | cmp -s - "$f"; then stale=1; break; fi
             done
-            if [ "$stale" = 0 ] && curl -sf -o /dev/null "${auth[@]}" "${BASE_URL}/scripts/aem.js"; then echo "Preview is up to date"; exit 0; fi
+            if [ "$stale" = 0 ] && curl -sf --compressed -o /dev/null "${auth[@]}" "${BASE_URL}/scripts/aem.js"; then echo "Preview is up to date"; exit 0; fi
             sleep 15
           done
           echo "Preview did not pick up this branch's code in time" >&2
