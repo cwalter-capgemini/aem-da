@@ -45,7 +45,9 @@ test.describe('cards: clickable when the card has one plain link (#6)', () => {
     const card = cards(page, 'One link').first();
     const text = card.locator('p').first();
     const box = await text.boundingBox();
-    const y = box.y + box.height / 2;
+    // Drag along the first line. The middle of a two-line paragraph is the wrap point,
+    // where the start and end of the drag map to the same text position.
+    const y = box.y + Math.min(10, box.height / 2);
     await page.mouse.move(box.x + 2, y);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width - 2, y, { steps: 5 });
@@ -97,4 +99,38 @@ test.describe('cards: clickable when the card has one plain link (#6)', () => {
     await expect(card).not.toHaveAttribute('tabindex');
     await expect(card).not.toHaveAttribute('role');
   });
+});
+
+// Grid shape [columns, rows] from the cards' positions on screen.
+const gridShape = async (items) => {
+  const boxes = await items.evaluateAll((els) => els.map((el) => {
+    const r = el.getBoundingClientRect();
+    return [Math.round(r.left), Math.round(r.top)];
+  }));
+  return [new Set(boxes.map(([x]) => x)).size, new Set(boxes.map(([, y]) => y)).size];
+};
+
+test.describe('cards: column count follows the viewport width (#2)', () => {
+  const widths = [
+    // [viewport width, { section: [columns, rows] }]
+    [1280, { 'Default: six text cards': [3, 2], 'Four cards': [3, 2], 'Three cards': [3, 1] }],
+    [1200, { 'Default: six text cards': [3, 2] }],
+    [1199, { 'Default: six text cards': [2, 3] }],
+    [900, { 'Default: six text cards': [2, 3], 'Four cards': [2, 2] }],
+    [600, { 'Default: six text cards': [2, 3] }],
+    [599, { 'Default: six text cards': [1, 6] }],
+    [400, { 'Default: six text cards': [1, 6], 'Single card': [1, 1] }],
+  ];
+
+  for (const [width, expected] of widths) {
+    test.describe(`at ${width}px`, () => {
+      test.use({ viewport: { width, height: 900 } });
+
+      for (const [title, shape] of Object.entries(expected)) {
+        test(`"${title}" shows ${shape[0]} x ${shape[1]}`, async ({ page }) => {
+          expect(await gridShape(cards(page, title))).toEqual(shape);
+        });
+      }
+    });
+  }
 });
