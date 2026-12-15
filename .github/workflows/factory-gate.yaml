@@ -1,0 +1,70 @@
+name: Factory gate
+
+# Human approval gate after refinement (and spec, where one is needed).
+# Only a person may approve a work item for build, by adding the label factory:approved:
+# - The label is removed again if the item is not refined yet, or if a bot added it.
+# - A valid approval is recorded as a comment: who, when, and which version of the work item.
+# - If the work item's text changes after approval, the approval is withdrawn and the item
+#   goes back to factory:refined, so the build never runs on an unapproved version.
+on:
+  issues:
+    types: [labeled, edited]
+
+concurrency:
+  group: factory-gate-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  approve:
+    if: github.event.action == 'labeled' && github.event.label.name == 'factory:approved'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Check and record the approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.event.sender.login }}
+          ACTOR_TYPE: ${{ github.event.sender.type }}
+          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          reject() {
+            gh issue edit "$ISSUE" --remove-label factory:approved
+            gh issue comment "$ISSUE" --body "**Factory gate:** approval by @${ACTOR} removed. $1"
+            echo "#${ISSUE}: rejected (${1})"
+          }
+          if [ "$ACTOR_TYPE" != "User" ]; then
+            reject "Only a person can approve a work item for build, not an automated account (${ACTOR_TYPE})."
+            exit 0
+          fi
+          if ! jq -e 'index("factory:refined")' <<< "$LABELS" > /dev/null; then
+            reject "The work item has not passed refinement yet (it needs \`factory:refined\` first)."
+            exit 0
+          fi
+          version=$(printf '%s' "$BODY" | sha256sum | cut -c1-12)
+          gh issue edit "$ISSUE" --remove-label factory:refined
+          gh issue comment "$ISSUE" --body "$(printf '**Factory gate: approved for build**\n\n| | |\n|---|---|\n| Approved by | @%s |\n| At | %s |\n| Work item version | `%s` (SHA-256 of the issue text) |\n\nIf the issue text changes, this approval is withdrawn automatically.' "$ACTOR" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$version")"
+          echo "#${ISSUE}: approved by ${ACTOR}, version ${version}"
+
+  withdraw:
+    if: >-
+      github.event.action == 'edited' &&
+      github.event.changes.body != null &&
+      contains(github.event.issue.labels.*.name, 'factory:approved')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Withdraw the approval after a change
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.event.sender.login }}
+        run: |
+          gh issue edit "$ISSUE" --remove-label factory:approved --add-label factory:refined
+          gh issue comment "$ISSUE" --body "**Factory gate:** the work item text was changed by @${ACTOR} after approval, so the approval is withdrawn. Review the change and add \`factory:approved\` again to approve the new version."
+          echo "#${ISSUE}: approval withdrawn after edit by ${ACTOR}"
