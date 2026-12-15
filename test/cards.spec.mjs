@@ -45,7 +45,9 @@ test.describe('cards: clickable when the card has one plain link (#6)', () => {
     const card = cards(page, 'One link').first();
     const text = card.locator('p').first();
     const box = await text.boundingBox();
-    const y = box.y + box.height / 2;
+    // Drag along the first line. The middle of a two-line paragraph is the wrap point,
+    // where the start and end of the drag map to the same text position.
+    const y = box.y + Math.min(10, box.height / 2);
     await page.mouse.move(box.x + 2, y);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width - 2, y, { steps: 5 });
