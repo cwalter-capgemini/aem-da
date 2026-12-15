@@ -1,0 +1,31 @@
+name: Factory labels
+
+# When a work item is closed as completed (for example by a merged PR that says "Fix #n"),
+# replace its factory stage label with factory:done.
+on:
+  issues:
+    types: [closed]
+
+jobs:
+  done:
+    if: >-
+      github.event.issue.state_reason == 'completed' &&
+      contains(join(github.event.issue.labels.*.name, ' '), 'factory:')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Set factory:done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+        run: |
+          remove=$(jq -r '[.[] | select(startswith("factory:") and . != "factory:done")] | join(",")' <<< "$LABELS")
+          if [ -n "$remove" ]; then
+            gh issue edit "$ISSUE" --add-label factory:done --remove-label "$remove"
+          else
+            gh issue edit "$ISSUE" --add-label factory:done
+          fi
+          echo "#${ISSUE}: factory:done${remove:+, removed ${remove}}"
