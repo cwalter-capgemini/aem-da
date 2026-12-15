@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.mjs';
 
 // Cases come from the library page /library/blocks/cards (preview only).
 const PAGE = '/library/blocks/cards';

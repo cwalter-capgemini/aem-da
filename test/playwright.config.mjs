@@ -6,10 +6,8 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: process.env.BASE_URL || 'http://localhost:3000',
-    // Site authentication: the preview needs the site token on every request.
-    extraHTTPHeaders: process.env.AEM_SITE_TOKEN
-      ? { authorization: `token ${process.env.AEM_SITE_TOKEN}` }
-      : {},
+    // Site authentication: test/fixtures.mjs sends AEM_SITE_TOKEN to the preview host only.
+    // Do not use extraHTTPHeaders for it: Playwright adds those to requests on every host.
     screenshot: 'only-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
